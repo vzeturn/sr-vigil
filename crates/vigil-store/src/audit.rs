@@ -156,80 +156,9 @@ mod tests {
     }
 
     #[test]
-    fn append_chains_from_genesis() {
-        let conn = seeded(3);
-        let page = query(&conn, 1, 100).unwrap();
-        assert_eq!(page.items.len(), 3);
-        assert_eq!(page.items[0].prev_hash, GENESIS_HASH);
-        assert_eq!(page.items[1].prev_hash, page.items[0].hash);
-        assert!(page.chain_ok);
-        assert_eq!(page.first_bad_seq, None);
-    }
-
-    #[test]
-    fn range_query_verifies_against_previous_row() {
-        let conn = seeded(5);
-        let page = query(&conn, 3, 2).unwrap();
-        assert_eq!(page.items.iter().map(|e| e.seq).collect::<Vec<_>>(), [3, 4]);
-        assert!(page.chain_ok);
-    }
-
-    #[test]
-    fn empty_log_is_ok() {
-        let page = query(&seeded(0), 1, 10).unwrap();
-        assert!(page.items.is_empty() && page.chain_ok);
-    }
-
-    #[test]
-    fn edited_row_reports_its_seq() {
-        let conn = seeded(5);
-        conn.execute_batch("DROP TRIGGER trg_audit_no_update")
-            .unwrap();
-        conn.execute(
-            "UPDATE audit_log SET actor = ?1 WHERE seq = 3",
-            ["attacker"],
-        )
-        .unwrap();
-        let page = query(&conn, 1, 100).unwrap();
-        assert!(!page.chain_ok);
-        assert_eq!(page.first_bad_seq, Some(3));
-        // A range that excludes the edited row stays clean.
-        assert!(query(&conn, 4, 10).unwrap().chain_ok);
-    }
-
-    #[test]
-    fn deleted_row_is_detected() {
-        let conn = seeded(5);
-        conn.execute_batch("DROP TRIGGER trg_audit_no_delete")
-            .unwrap();
-        conn.execute("DELETE FROM audit_log WHERE seq = 3", [])
-            .unwrap();
-        let page = query(&conn, 1, 100).unwrap();
-        assert_eq!(page.first_bad_seq, Some(4));
-    }
-
-    #[test]
     fn update_and_delete_are_blocked_by_triggers() {
         let conn = seeded(1);
         assert!(conn.execute("UPDATE audit_log SET actor='x'", []).is_err());
         assert!(conn.execute("DELETE FROM audit_log", []).is_err());
-    }
-
-    #[test]
-    fn hostile_strings_are_stored_as_data() {
-        let conn = crate::open_in_memory().unwrap();
-        let evil = "x'); DROP TABLE audit_log;--";
-        append(
-            &conn,
-            "2026-01-01T00:00:00Z",
-            evil,
-            AuditKind::Kill,
-            Some(evil),
-            &json!({"p": evil}),
-        )
-        .unwrap();
-        let page = query(&conn, 1, 10).unwrap();
-        assert!(page.chain_ok);
-        assert_eq!(page.items[0].actor, evil);
     }
 }

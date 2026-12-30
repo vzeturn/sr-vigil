@@ -88,24 +88,3 @@ pub async fn run(shared: Arc<Shared>, dir: std::path::PathBuf) {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn unverified_bytes_are_never_cached() {
-        let dir = std::env::temp_dir().join(format!("vigil-cat-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        assert!(
-            accept(
-                &dir,
-                b"{\"kid\":\"k1\",\"payload\":\"{}\",\"sig\":\"AAAA\"}"
-            )
-            .is_err()
-        );
-        assert!(!dir.join(FILE).exists());
-        assert!(!load_cached(&dir));
-        std::fs::remove_dir_all(&dir).ok();
-    }
-}

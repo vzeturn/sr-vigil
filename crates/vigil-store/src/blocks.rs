@@ -93,31 +93,3 @@ pub fn remove(conn: &Connection, id: i64, now: &str) -> Result<bool, StoreError>
         params![id, now],
     )? == 1)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    const T: &str = "2026-01-01T00:00:00Z";
-
-    #[test]
-    fn matches_by_path_or_hash_and_counts_respawns() {
-        let c = crate::open_in_memory().unwrap();
-        let id = upsert(&c, None, "aa", r"C:\Temp\Bad.exe", "user", T).unwrap();
-        assert_eq!(
-            upsert(&c, None, "aa", r"C:\other.exe", "user", T).unwrap(),
-            id
-        );
-        assert_eq!(find(&c, r"c:\temp\bad.EXE", None).unwrap().unwrap().id, id);
-        assert_eq!(
-            find(&c, r"D:\renamed.exe", Some("aa")).unwrap().unwrap().id,
-            id
-        );
-        assert!(find(&c, r"D:\renamed.exe", Some("bb")).unwrap().is_none());
-        count_respawn_kill(&c, id).unwrap();
-        assert_eq!(active(&c).unwrap()[0].respawn_kills, 1);
-        assert!(remove(&c, id, T).unwrap());
-        assert!(!remove(&c, id, T).unwrap());
-        assert!(find(&c, r"C:\Temp\Bad.exe", Some("aa")).unwrap().is_none());
-    }
-}

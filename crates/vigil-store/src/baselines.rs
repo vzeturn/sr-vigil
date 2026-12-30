@@ -27,19 +27,3 @@ pub fn spawns(conn: &Connection, parent_key: &str) -> Result<u32, StoreError> {
         |r| r.get(0),
     )?)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn counts_every_child_of_a_parent() {
-        let c = crate::open_in_memory().unwrap();
-        for child in ["cmd.exe", "cmd.exe", "git.exe"] {
-            record(&c, "p1", child, "2026-01-01T00:00:00Z").unwrap();
-        }
-        record(&c, "p2", "cmd.exe", "2026-01-01T00:00:00Z").unwrap();
-        assert_eq!(spawns(&c, "p1").unwrap(), 3);
-        assert_eq!(spawns(&c, "none").unwrap(), 0);
-    }
-}

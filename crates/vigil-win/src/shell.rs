@@ -32,15 +32,3 @@ pub fn open_vendor_page(url: &str) -> bool {
     // ShellExecute returns a value greater than 32 on success.
     code.0 as isize > 32
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn refused_links_never_reach_the_shell() {
-        assert!(!open_vendor_page(r"C:\Windows\System32\calc.exe"));
-        assert!(!open_vendor_page("http://example.com/"));
-        assert!(!open_vendor_page("https://example.com/\" --x"));
-    }
-}

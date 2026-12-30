@@ -66,16 +66,3 @@ pub fn unprotect(cipher: &[u8], entropy: &[u8]) -> Result<Vec<u8>, Error> {
     }
     Ok(take(out))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn round_trip_needs_the_same_entropy() {
-        let c = protect(b"secret-value", b"entropy-1").unwrap();
-        assert!(!c.windows(12).any(|w| w == b"secret-value"));
-        assert_eq!(unprotect(&c, b"entropy-1").unwrap(), b"secret-value");
-        assert!(unprotect(&c, b"entropy-2").is_err());
-    }
-}

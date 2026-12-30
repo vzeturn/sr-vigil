@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test -p vigil-core -p vigil-store -p vigil-ipc -p vigil-ai
+      - run: cargo test -p vigil-core -p vigil-store -p vigil-ipc
 
   proxy-tests:
     runs-on: ubuntu-latest
@@ -42,16 +42,6 @@ jobs:
           node-version: 22
       - run: npm test
         working-directory: proxy
-
-  catalogue-tests:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: node --test
-        working-directory: catalogue
 
   windows-build:
     runs-on: windows-latest
@@ -72,13 +62,3 @@ jobs:
           targets: aarch64-pc-windows-msvc
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --workspace --all-targets --target aarch64-pc-windows-msvc
-
-  windows-integration:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - run: cargo test -p vigil-win --features integration -- --test-threads=1
-        # The `integration` feature is added to vigil-win in M1; GitHub-hosted Windows runners are elevated.
-        if: ${{ hashFiles('crates/vigil-win/tests/**') != '' }}

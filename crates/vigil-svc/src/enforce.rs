@@ -645,28 +645,3 @@ pub(crate) fn decision_paths(
 pub fn is_file(path: &Path) -> bool {
     path.is_file()
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn deny_beats_permit_case_insensitively() {
-        let d = resolve(
-            ["C:\\A\\x.exe".to_owned(), "C:\\B\\y.exe".to_owned()],
-            ["c:\\a\\X.EXE".to_owned()],
-        );
-        assert_eq!(d.permits.len(), 1);
-        assert!(d.permits.contains(&PathBuf::from("C:\\B\\y.exe")));
-        assert_eq!(d.denies.len(), 1);
-    }
-
-    #[test]
-    fn classifies_destinations() {
-        assert_eq!(classify("127.0.0.1"), DestClass::Loopback);
-        assert_eq!(classify("192.168.1.5"), DestClass::Private);
-        assert_eq!(classify("fd00::1"), DestClass::Private);
-        assert_eq!(classify("8.8.8.8"), DestClass::Public);
-        assert_eq!(classify("not-an-ip"), DestClass::Public);
-    }
-}

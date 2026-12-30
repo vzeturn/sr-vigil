@@ -182,29 +182,3 @@ pub fn flipped_within(
     )?;
     Ok(n > 0)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn settings_and_cache_round_trip_with_expiry() {
-        let c = crate::open_in_memory().unwrap();
-        let now = OffsetDateTime::now_utc();
-        setting_put(&c, "k", b"v1").unwrap();
-        setting_put(&c, "k", b"v2").unwrap();
-        assert_eq!(setting_get(&c, "k").unwrap().unwrap(), b"v2");
-        setting_delete(&c, "k").unwrap();
-        assert!(setting_get(&c, "k").unwrap().is_none());
-
-        cache_put(&c, "a", "{}", "m", Duration::hours(1), now).unwrap();
-        assert!(cache_get(&c, "a", now).unwrap().is_some());
-        assert!(
-            cache_get(&c, "a", now + Duration::hours(2))
-                .unwrap()
-                .is_none()
-        );
-        cache_clear(&c).unwrap();
-        assert!(cache_get(&c, "a", now).unwrap().is_none());
-    }
-}

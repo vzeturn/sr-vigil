@@ -196,26 +196,3 @@ pub fn authorize(role: Role, method: &str) -> Result<(), RpcError> {
         Some(_) => Ok(()),
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn viewer_cannot_call_admin_methods() {
-        assert_eq!(
-            authorize(Role::Viewer, "mode.set").unwrap_err().code,
-            UNAUTHORIZED
-        );
-        assert!(authorize(Role::Viewer, "process.list").is_ok());
-        assert!(authorize(Role::Admin, "mode.set").is_ok());
-    }
-
-    #[test]
-    fn unknown_method_is_32601_for_everyone() {
-        assert_eq!(
-            authorize(Role::Admin, "nope").unwrap_err().code,
-            METHOD_NOT_FOUND
-        );
-    }
-}

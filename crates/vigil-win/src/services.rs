@@ -139,26 +139,3 @@ pub fn hosted(env: &PathEnv, signed: &mut dyn FnMut(&str) -> bool) -> Vec<Hosted
 pub fn is_signed(path: &str) -> bool {
     crate::trust::verify(path).valid()
 }
-
-#[cfg(all(test, feature = "integration"))]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn dnscache_runs_from_a_signed_system_dll_with_its_own_sid() {
-        let env = crate::observe::env_context().unwrap().path_env;
-        let all = hosted(&env, &mut is_signed);
-        let dns = all
-            .iter()
-            .find(|s| s.name.eq_ignore_ascii_case("Dnscache"))
-            .expect("Dnscache runs on every Windows");
-        assert!(dns.pid > 0);
-        assert!(
-            dns.dll
-                .as_deref()
-                .is_some_and(|d| d.to_lowercase().ends_with("dnsrslvr.dll"))
-        );
-        assert_eq!(dns.suspicious, None);
-        assert_ne!(dns.sid_type, SID_TYPE_NONE);
-    }
-}

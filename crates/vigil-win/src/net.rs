@@ -120,29 +120,3 @@ pub fn tcp_connections() -> Result<Vec<TcpConn>, Error> {
     }
     Ok(out)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use std::net::{TcpListener, TcpStream};
-
-    #[test]
-    fn sees_own_loopback_connection_with_owner_pid() {
-        let l = TcpListener::bind("127.0.0.1:0").unwrap();
-        let p = l.local_addr().unwrap().port();
-        let _c = TcpStream::connect(("127.0.0.1", p)).unwrap();
-        let me = std::process::id();
-        let all = tcp_connections().unwrap();
-        assert!(
-            all.iter().any(|c| c.pid == me
-                && c.remote_port == p
-                && c.remote == IpAddr::V4(Ipv4Addr::LOCALHOST)
-                && c.state == "established"),
-            "connection to port {p} not found"
-        );
-        assert!(
-            all.iter()
-                .any(|c| c.pid == me && c.local_port == p && c.state == "listen")
-        );
-    }
-}

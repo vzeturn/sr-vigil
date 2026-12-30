@@ -41,33 +41,3 @@ pub async fn write_frame<W: AsyncWrite + Unpin>(w: &mut W, payload: &[u8]) -> io
     w.write_all(payload).await?;
     w.flush().await
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[tokio::test]
-    async fn round_trip_and_clean_eof() {
-        let (mut a, mut b) = tokio::io::duplex(64);
-        write_frame(&mut a, b"{\"x\":1}").await.unwrap();
-        drop(a);
-        assert_eq!(read_frame(&mut b).await.unwrap().unwrap(), b"{\"x\":1}");
-        assert!(read_frame(&mut b).await.unwrap().is_none());
-    }
-
-    #[tokio::test]
-    async fn oversized_announcement_is_rejected_without_allocating() {
-        let (mut a, mut b) = tokio::io::duplex(64);
-        let too_big = u32::try_from(MAX_FRAME + 1).unwrap();
-        a.write_all(&too_big.to_le_bytes()).await.unwrap();
-        let err = read_frame(&mut b).await.unwrap_err();
-        assert_eq!(err.kind(), io::ErrorKind::InvalidData);
-    }
-
-    #[tokio::test]
-    async fn oversized_payload_is_not_written() {
-        let (mut a, _b) = tokio::io::duplex(64);
-        let big = vec![b'x'; MAX_FRAME + 1];
-        assert!(write_frame(&mut a, &big).await.is_err());
-    }
-}

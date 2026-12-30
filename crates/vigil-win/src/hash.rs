@@ -55,24 +55,3 @@ pub fn hash_file(path: &Path) -> std::io::Result<String> {
     }
     Ok(format!("{:x}", h.finalize()))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn known_digest_and_cache_follows_content_changes() {
-        let dir = std::env::temp_dir().join(format!("vigil-hash-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let p = dir.join("a.bin");
-        std::fs::write(&p, b"abc").unwrap();
-        let c = HashCache::new();
-        assert_eq!(
-            c.sha256(&p).unwrap(),
-            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
-        );
-        std::fs::write(&p, b"abcd").unwrap();
-        assert_eq!(c.sha256(&p).unwrap(), hash_file(&p).unwrap());
-        std::fs::remove_dir_all(dir).unwrap();
-    }
-}

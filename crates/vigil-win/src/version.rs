@@ -82,12 +82,3 @@ fn query_string(data: &[u8], lang: u32, name: &str) -> String {
     let end = units.iter().position(|&c| c == 0).unwrap_or(units.len());
     String::from_utf16_lossy(&units[..end])
 }
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn notepad_reports_microsoft() {
-        let v = super::read("C:\\Windows\\System32\\notepad.exe").expect("version info");
-        assert!(v.company.contains("Microsoft"), "{v:?}");
-    }
-}

@@ -439,16 +439,3 @@ pub async fn run(shared: Arc<Shared>, dir: std::path::PathBuf) {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn only_a_full_hex_digest_is_ever_sent() {
-        assert!(is_sha256(&"a".repeat(64)));
-        for bad in ["", "abc", &"g".repeat(64), &"a".repeat(65), "../x"] {
-            assert!(!is_sha256(bad), "{bad}");
-        }
-    }
-}

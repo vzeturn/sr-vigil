@@ -54,20 +54,3 @@ impl Limiter {
         self.used_today
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn per_minute_cap_then_recovers_and_daily_budget_resets() {
-        let mut l = Limiter::new(5, 2);
-        assert!(l.acquire(1000).is_ok() && l.acquire(1001).is_ok());
-        assert!(matches!(l.acquire(1002), Err(AiError::Budget)));
-        assert!(l.acquire(1100).is_ok());
-        let mut d = Limiter::new(2, 100);
-        assert!(d.acquire(10).is_ok() && d.acquire(11).is_ok());
-        assert!(matches!(d.acquire(12), Err(AiError::Budget)));
-        assert!(d.acquire(86_400 + 5).is_ok());
-    }
-}

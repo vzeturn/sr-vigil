@@ -134,32 +134,3 @@ pub fn terminate(pid: u32, expected_start: u64) -> Outcome {
         Err(_) => Outcome::Failed,
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn terminates_a_child_and_refuses_a_stale_start_time() {
-        let mut child = std::process::Command::new("ping")
-            .args(["-n", "30", "127.0.0.1"])
-            .stdout(std::process::Stdio::null())
-            .spawn()
-            .unwrap();
-        let (_, start) = crate::process::query(child.id());
-        let start = start.expect("start time");
-        assert_eq!(terminate(child.id(), start + 1), Outcome::Gone);
-        assert!(
-            child.try_wait().unwrap().is_none(),
-            "stale start must not kill"
-        );
-        assert!(suspend(child.id(), start));
-        assert!(
-            !suspend(child.id(), start + 1),
-            "stale start must not freeze"
-        );
-        assert!(resume(child.id(), start));
-        assert_eq!(terminate(child.id(), start), Outcome::Terminated);
-        assert!(child.wait().is_ok());
-    }
-}

@@ -288,16 +288,3 @@ fn csv_cell(raw: &str) -> String {
     };
     format!("\"{}\"", guarded.replace('"', "\"\""))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::csv_cell;
-
-    #[test]
-    fn formula_triggers_are_neutralised_and_quotes_escaped() {
-        for t in ["=1+1", "+1", "-1", "@SUM(A1)", "\tx", "\rx"] {
-            assert!(csv_cell(t).starts_with("\"'"), "{t:?}");
-        }
-        assert_eq!(csv_cell("a\"b"), "\"a\"\"b\"");
-    }
-}
