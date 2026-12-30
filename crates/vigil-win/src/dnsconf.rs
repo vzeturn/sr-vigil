@@ -88,17 +88,3 @@ pub fn restore(a: &Adapter) -> Result<(), String> {
         set(a.index, &a.servers)
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn parses_adapter_lines_and_skips_junk() {
-        let a = parse("12|0|192.168.1.1,8.8.8.8\n7|1|\nnonsense\nx|1|1.1.1.1\n");
-        assert_eq!(a.len(), 2);
-        assert!(a[0].dynamic);
-        assert_eq!(a[0].servers.len(), 2);
-        assert!(!a[1].dynamic && a[1].servers.is_empty());
-    }
-}

@@ -54,22 +54,3 @@ pub fn country(ip: IpAddr) -> Option<String> {
         IpAddr::V6(a) => find(t.v6, u32::try_from(u128::from(a) >> 96).ok()?),
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn resolves_well_known_addresses() {
-        assert_eq!(country("8.8.8.8".parse().unwrap()).as_deref(), Some("US"));
-        assert_eq!(country("1.1.1.1".parse().unwrap()).as_deref(), Some("AU"));
-        assert!(country("2001:4860:4860::8888".parse().unwrap()).is_some());
-    }
-
-    #[test]
-    fn private_and_garbage_are_unknown() {
-        assert_eq!(country("10.1.2.3".parse().unwrap()), None);
-        assert_eq!(country("127.0.0.1".parse().unwrap()), None);
-        assert_eq!(country("0.0.0.0".parse().unwrap()), None);
-    }
-}

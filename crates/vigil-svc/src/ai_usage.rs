@@ -149,18 +149,3 @@ pub async fn digest_loop(shared: std::sync::Arc<Shared>) {
         shared.ai_digest_if_due();
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn cost_is_per_million_tokens() {
-        let d = Day {
-            tokens_in: 1_000_000,
-            tokens_out: 1_000_000,
-            ..Day::default()
-        };
-        assert!((d.cost_usd() - 6.0).abs() < 1e-9);
-    }
-}

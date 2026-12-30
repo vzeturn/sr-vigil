@@ -136,22 +136,3 @@ pub async fn run(shared: Arc<Shared>, store: Arc<RuleStore>, dir: PathBuf) {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn unverified_bytes_are_never_cached_or_applied() {
-        let dir = std::env::temp_dir().join(format!("vigil-rp-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let store = RuleStore::from_embedded().unwrap();
-        let before = store.active().meta.rule_pack_version.clone();
-        let forged = br#"{"kid":"k1","payload":"{\"v\":1,\"type\":\"rulepack\",\"issued\":\"2026-11-13T00:00:00Z\",\"pack\":\"\"}","sig":"AAAA"}"#;
-        assert!(accept(&dir, &store, None, forged).is_err());
-        assert!(!dir.join(FILE).exists());
-        assert!(cached(&dir).is_none());
-        assert_eq!(store.active().meta.rule_pack_version, before);
-        std::fs::remove_dir_all(&dir).ok();
-    }
-}

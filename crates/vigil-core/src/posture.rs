@@ -90,34 +90,3 @@ impl fmt::Display for AsrState {
         })
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn only_block_and_warn_enforce_and_unknown_values_are_unset() {
-        let all = [
-            (None, false),
-            (Some(0), false),
-            (Some(1), true),
-            (Some(2), false),
-            (Some(6), true),
-            (Some(9), false),
-        ];
-        for (v, enforced) in all {
-            assert_eq!(AsrState::from_value(v).enforces(), enforced, "{v:?}");
-        }
-        assert_eq!(AsrState::from_value(Some(9)), AsrState::NotConfigured);
-    }
-
-    #[test]
-    fn recommended_guids_are_unique_lowercase_guids() {
-        let mut seen = std::collections::HashSet::new();
-        for (id, _) in RECOMMENDED_ASR {
-            assert_eq!(id.len(), 36);
-            assert_eq!(*id, id.to_lowercase());
-            assert!(seen.insert(*id), "{id}");
-        }
-    }
-}

@@ -31,6 +31,3 @@ vigil-store = { path = "../vigil-store" }
 [target.'cfg(windows)'.dependencies]
 vigil-win = { path = "../vigil-win" }
 windows-service.workspace = true
-
-[dev-dependencies]
-jsonschema.workspace = true

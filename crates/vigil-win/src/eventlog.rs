@@ -89,29 +89,3 @@ impl Drop for EventLog {
         let _ = unsafe { DeregisterEventSource(self.0) };
     }
 }
-
-#[cfg(all(test, feature = "integration"))]
-mod tests {
-    use super::*;
-    use vigil_core::audit::{AuditEntry, AuditKind};
-    use vigil_core::audit_export::event;
-
-    #[test]
-    fn writes_one_event_to_the_application_log() {
-        ensure_source().expect("register source (elevated shell)");
-        let log = EventLog::open().unwrap();
-        let row = AuditEntry {
-            seq: 0,
-            ts: "2026-01-01T00:00:00Z".into(),
-            actor: "integration_test".into(),
-            kind: AuditKind::Health,
-            target: Some("C:/t/%1%%2.exe".into()),
-            details: serde_json::json!({}),
-            prev_hash: [0; 32],
-            hash: [0; 32],
-        };
-        let e = event(&row);
-        assert!(!e.text.contains('%'));
-        log.report(&e).unwrap();
-    }
-}

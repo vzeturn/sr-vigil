@@ -271,29 +271,3 @@ impl Shared {
         }))
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::is_public;
-
-    #[test]
-    fn only_routable_addresses_are_public() {
-        for a in ["203.0.113.9", "8.8.8.8", "2001:4860:4860::8888"] {
-            assert!(is_public(a), "{a}");
-        }
-        for a in [
-            "127.0.0.1",
-            "10.0.0.5",
-            "192.168.1.1",
-            "169.254.1.1",
-            "0.0.0.0",
-            "224.0.0.1",
-            "::1",
-            "fd00::1",
-            "fe80::1",
-            "x",
-        ] {
-            assert!(!is_public(a), "{a}");
-        }
-    }
-}

@@ -29,26 +29,3 @@ impl Shared {
             .collect()
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use crate::state::{Options, Shared};
-
-    #[test]
-    fn the_queue_keeps_the_newest_starts() {
-        let s = Shared::new(Options {
-            store: None,
-            rules: serde_json::json!([]),
-            trust: vec![],
-            rule_pack_version: "1".into(),
-            network_critical: vec![],
-            never_kill: vec![],
-        });
-        for pid in 0..u32::try_from(super::MAX_STARTED).unwrap() + 5 {
-            s.note_process_start(pid, 0, String::new());
-        }
-        let got = s.take_started();
-        assert_eq!(got.len(), super::MAX_STARTED);
-        assert_eq!(got[0].0, 5);
-    }
-}

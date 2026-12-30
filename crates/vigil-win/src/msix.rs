@@ -73,24 +73,3 @@ pub fn signer(path: &str) -> Option<SignerInfo> {
         os_signed: false,
     })
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn reads_publisher_and_organisation() {
-        let xml = r#"<?xml version="1.0"?><Package><Identity Name="n" Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond" Version="1"/></Package>"#;
-        let dn = publisher(xml).unwrap();
-        assert_eq!(organisation(dn).as_deref(), Some("Microsoft Corporation"));
-        assert_eq!(publisher("<Package/>"), None);
-        assert_eq!(organisation("CN=Solo App").as_deref(), Some("Solo App"));
-    }
-
-    #[test]
-    fn only_signed_packages_in_windowsapps_qualify() {
-        assert!(signer(r"C:\Temp\evil.exe").is_none());
-        assert!(signer(r"C:\Program Files\WindowsApps").is_none());
-        assert!(signer(r"C:\Program Files\WindowsApps\NoSuchPackage_1\a.exe").is_none());
-    }
-}

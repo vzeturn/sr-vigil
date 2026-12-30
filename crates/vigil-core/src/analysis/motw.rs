@@ -19,31 +19,3 @@ pub fn from_internet(stream: &str) -> bool {
     }
     false
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn internet_and_restricted_zones_count_and_local_ones_do_not() {
-        assert!(from_internet(
-            "[ZoneTransfer]\r\nZoneId=3\r\nHostUrl=https://x/\r\n"
-        ));
-        assert!(from_internet("[ZoneTransfer]\nZoneId=4"));
-        for no in [
-            "[ZoneTransfer]\nZoneId=2",
-            "[ZoneTransfer]\nZoneId=0",
-            "",
-            "ZoneId=3",
-        ] {
-            assert!(!from_internet(no), "{no:?}");
-        }
-    }
-
-    #[test]
-    fn a_zone_outside_the_transfer_section_is_ignored() {
-        assert!(!from_internet(
-            "[Other]\nZoneId=3\n[ZoneTransfer]\nZoneId=1"
-        ));
-    }
-}

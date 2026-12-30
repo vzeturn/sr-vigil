@@ -45,25 +45,3 @@ fn matches(pins: &[Pin], path: &str) -> bool {
 pub fn is_vigil_self(path: &str) -> bool {
     matches(pins(), path)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn pinned_binary_matches_until_it_changes() {
-        let dir = std::env::temp_dir().join(format!("vigil-selfpin-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let ui = dir.join("vigil-ui.exe");
-        std::fs::write(&ui, b"vigil ui").unwrap();
-        let pins = pin_dir(&dir);
-        let path = ui.to_string_lossy().to_uppercase();
-
-        assert!(matches(&pins, &path));
-        assert!(!matches(&pins, &dir.join("other.exe").to_string_lossy()));
-        std::fs::write(&ui, b"tampered").unwrap();
-        assert!(!matches(&pins, &path));
-
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-}

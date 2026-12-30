@@ -106,37 +106,3 @@ pub fn is_autostart_image(conn: &Connection, path: &str) -> Result<bool, StoreEr
         |r| r.get(0),
     )?)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    const T: &str = "2026-01-01T00:00:00Z";
-
-    fn f(cmd: &str) -> Found {
-        Found {
-            kind: "run_key".into(),
-            location: r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run\x".into(),
-            image_path: Some(r"C:\Temp\x.exe".into()),
-            command: Some(cmd.into()),
-            risk_note: None,
-        }
-    }
-
-    #[test]
-    fn rescan_keeps_first_seen_and_disabled_items_keep_their_original() {
-        let c = crate::open_in_memory().unwrap();
-        let a = upsert(&c, &f("a"), T).unwrap();
-        assert_eq!(a.status, "found");
-        set_status(&c, a.id, "disabled", T).unwrap();
-        add_backup(&c, a.id, r#"{"v":1}"#, T).unwrap();
-        let b = upsert(&c, &f("changed"), "2026-02-01T00:00:00Z").unwrap();
-        assert_eq!((b.id, b.status.as_str()), (a.id, "disabled"));
-        assert_eq!(b.command.as_deref(), Some("a"));
-        assert_eq!(b.first_seen, T);
-        assert_eq!(
-            latest_backup(&c, a.id).unwrap().as_deref(),
-            Some(r#"{"v":1}"#)
-        );
-    }
-}

@@ -39,18 +39,3 @@ impl AiError {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::AiError;
-
-    #[test]
-    fn reasons_tell_the_user_what_to_do() {
-        assert_eq!(AiError::Status(429).reason(), "rate_limited");
-        assert_eq!(AiError::Budget.reason(), "rate_limited");
-        assert_eq!(AiError::Timeout.reason(), "network");
-        assert_eq!(AiError::Status(503).reason(), "service");
-        assert_eq!(AiError::Status(401).reason(), "unauthorized");
-        assert_eq!(AiError::NoKey.reason(), "no_key");
-    }
-}

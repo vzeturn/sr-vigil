@@ -15,6 +15,3 @@ thiserror.workspace = true
 serde_json.workspace = true
 time.workspace = true
 vigil-core = { path = "../vigil-core" }
-
-[dev-dependencies]
-time = { workspace = true, features = ["macros"] }

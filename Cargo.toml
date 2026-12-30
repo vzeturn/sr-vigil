@@ -54,6 +54,4 @@ windows = "0.58"
 windows-service = "0.7"
 ferrisetw = "1"
 maxminddb = "0.24"
-insta = { version = "1", features = ["json"] }
-proptest = "1"
 jsonschema = "0.26"
